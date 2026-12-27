@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Portadas · El Tablacho</title>
+<style>
+@font-face{font-family:Archivo;src:url(public/archivo.woff2);font-weight:100 900;font-stretch:62% 125%}
+*{box-sizing:border-box}body{max-width:1100px;margin:4vh auto;padding:0 4%;background:#fff2cd;color:#241c16;font:600 16px Archivo, sans-serif}
+h1{font-stretch:75%;font-weight:900}canvas{display:block;width:100%;box-shadow:0 5px 18px #241c1626}
+form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:16px;margin:24px 0}
+input,button{display:block;font:inherit;padding:12px;width:100%;border:1px solid;background:transparent;margin-top:5px}label{min-width:0}button{background:#241c16;color:white;cursor:pointer;align-self:end}button:hover{background:#b9270d}
+</style>
+<h1>El Tablacho / Portadas</h1>
+<canvas width="1280" height="720" aria-label="Vista previa de la portada"></canvas>
+<form>
+  <label>Episodio<input name="numero" maxlength="3" value="01" required></label>
+  <label>Primera línea<input name="linea" value="Voces" maxlength="24" required></label>
+  <label>Segunda línea<input name="tema" value="de Cieza" maxlength="24" required></label>
+  <label>Invitado y entidad<input name="persona" value="El Tablacho · Cieza" maxlength="52" required></label>
+  <label>Retrato<input type="file" accept="image/png,image/webp,image/jpeg"></label>
+  <button disabled>Descargar JPG · 1280 × 720</button>
+</form>
+<p>Usa un retrato centrado, mejor con fondo transparente. La foto se queda en tu dispositivo.</p>
+<script>
+const form = document.querySelector('form'), canvas = document.querySelector('canvas');
+const c = canvas.getContext('2d');
+const portrait = new Image(), tape = new Image(), grain = new Image();
+tape.src = 'public/cinta.webp'; grain.src = 'public/grano.png';
+const ink = '#241c16', red = '#b9270d', paper = '#fff2cd';
+function draw() {
+  const {numero, linea, tema, persona} = form.elements;
+  c.fillStyle = '#f9bc39'; c.fillRect(0,0,1280,720);
+  c.fillStyle = red; c.beginPath(); c.arc(1050,371,369,0,Math.PI*2); c.fill();
+  c.strokeStyle = paper; c.lineWidth = 14;
+  for (let y=425; y<515; y+=32) {
+    c.beginPath(); c.moveTo(0,y);
+    for (let x=0; x<1280; x+=152) c.bezierCurveTo(x+70,y-53,x+77,y+53,x+152,y);
+    c.stroke();
+  }
+  c.save(); c.beginPath(); c.rect(684,0,596,720); c.clip();
+  if (portrait.naturalWidth) {
+    const scale = Math.min(596/portrait.naturalWidth,720/portrait.naturalHeight);
+    const w = portrait.naturalWidth*scale, h = portrait.naturalHeight*scale;
+    c.drawImage(portrait,982-w/2,portrait.naturalWidth > portrait.naturalHeight ? (720-h)/2 : 720-h,w,h);
+  } else {
+    c.translate(990,360); c.rotate(-.22); c.drawImage(tape,-265,-177,530,354);
+  }
+  c.restore();
+  c.fillStyle = ink; c.fillRect(48,44,548,62);
+  c.fillStyle = paper; c.font = 'bold 39px monospace'; c.fillText(`EL TABLACHO  /  ${numero.value}`,70,89,500);
+  c.font = '900 166px Archivo'; c.letterSpacing = '-6px';
+  c.fillStyle = ink; c.fillText(linea.value,40,251,605);
+  c.fillStyle = red; c.fillText(tema.value,40,391,605);
+  c.letterSpacing = '0px';
+  c.save(); c.translate(52,531); c.rotate(-.115); c.drawImage(tape,0,0,230,153); c.restore();
+  c.fillStyle = ink; c.font = '900 56px Archivo';
+  const [name,...org] = persona.value.split('·');
+  c.fillText(name.trim(),314,586,342); c.font = '700 34px Archivo'; c.fillText(org.join('·').trim(),316,635,342);
+  c.globalAlpha = .12; c.globalCompositeOperation = 'multiply'; c.fillStyle = c.createPattern(grain,'repeat'); c.fillRect(0,0,1280,720);
+  c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1;
+}
+Promise.all([tape.decode(),grain.decode(),document.fonts.load('900 166px Archivo')]).then(()=>{
+  draw(); form.querySelector('button').disabled = false;
+  form.oninput = e => { if (e.target.type !== 'file') draw(); };
+  form.querySelector('[type=file]').onchange = async e => {
+    const file = e.target.files[0]; if (!file) return;
+    const url = URL.createObjectURL(file);
+    try { portrait.src = url; await portrait.decode(); draw(); }
+    catch { alert('No se pudo abrir la imagen. Prueba con otro archivo.'); }
+    finally { URL.revokeObjectURL(url); }
+  };
+});
+form.onsubmit = e => {
+  e.preventDefault(); const a = document.createElement('a');
+  a.download = `el-tablacho-${form.elements.numero.value}.jpg`;
+  a.href = canvas.toDataURL('image/jpeg',.94); a.click();
+};
+</script>
+</html>
