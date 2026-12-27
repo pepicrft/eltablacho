@@ -1,1 +1,16 @@
-[]
+[
+  {
+    "slug": "01-voades-cieza",
+    "titulo": "Saber escuchar con Elena Ayala",
+    "descripcion": "¿Cómo sabe uno que necesita ayuda? Elena Ayala, vicepresidenta de Voces Amigas de Esperanza (VOADES), cuenta qué pasa cuando diez vecinos de Cieza se sientan a hablar de lo que les cuesta contar.",
+    "fecha": "2026-12-24",
+    "youtube": "8IRqqnw21g0",
+    "capitulos": {
+      "0:20": "Por qué nos llamamos El Tablacho",
+      "5:26": "¿Cuándo necesitamos ayuda?",
+      "11:48": "Lo que cada uno aporta al grupo",
+      "16:17": "El taller La alegría de vivir",
+      "21:15": "Escuchar la soledad"
+    }
+  }
+]

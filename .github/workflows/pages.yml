@@ -16,7 +16,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 6
     env:
-      SITE_URL: https://eltablacho.pages.dev
+      SITE_URL: https://eltablacho.com
     steps:
       - uses: actions/checkout@v7
       - run: node build.mjs

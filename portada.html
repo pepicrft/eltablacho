@@ -20,7 +20,7 @@ input,button{display:block;font:inherit;padding:12px;width:100%;border:1px solid
   <label>Retrato<input type="file" accept="image/png,image/webp,image/jpeg"></label>
   <button disabled>Descargar JPG · 1280 × 720</button>
 </form>
-<p>Usa un retrato centrado, mejor con fondo transparente. La foto se queda en tu dispositivo.</p>
+<p>Usa un retrato centrado con su fondo original. La foto se queda en tu dispositivo.</p>
 <script>
 const form = document.querySelector('form'), canvas = document.querySelector('canvas');
 const c = canvas.getContext('2d');
@@ -37,11 +37,14 @@ function draw() {
     for (let x=0; x<1280; x+=152) c.bezierCurveTo(x+70,y-53,x+77,y+53,x+152,y);
     c.stroke();
   }
-  c.save(); c.beginPath(); c.rect(684,0,596,720); c.clip();
+  c.save();
   if (portrait.naturalWidth) {
-    const scale = Math.min(596/portrait.naturalWidth,720/portrait.naturalHeight);
-    const w = portrait.naturalWidth*scale, h = portrait.naturalHeight*scale;
-    c.drawImage(portrait,982-w/2,portrait.naturalWidth > portrait.naturalHeight ? (720-h)/2 : 720-h,w,h);
+    c.translate(970,360); c.rotate(.048);
+    c.fillStyle = ink; c.fillRect(-261,-315,540,650);
+    c.fillStyle = paper; c.fillRect(-270,-325,540,650);
+    const scale = Math.max(510/portrait.naturalWidth,620/portrait.naturalHeight);
+    const w = 510/scale, h = 620/scale;
+    c.drawImage(portrait,(portrait.naturalWidth-w)/2,(portrait.naturalHeight-h)/2,w,h,-255,-310,510,620);
   } else {
     c.translate(990,360); c.rotate(-.22); c.drawImage(tape,-265,-177,530,354);
   }
