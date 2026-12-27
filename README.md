@@ -21,9 +21,11 @@ Añade una entrada al principio de `episodios.json`. El campo `slug` debe coinci
 
 Los capítulos son opcionales. Para aparecer en el RSS, añade `mp3` (URL HTTPS directa y permanente) y `bytes` (tamaño real del archivo). Si solo tienes audio, omite `youtube` y `capitulos`.
 
-## GitHub Pages
+## Cloudflare Pages
 
-En Settings → Pages, selecciona GitHub Actions como fuente. Cada envío a `main` genera y publica `dist` con la URL de Pages. También puedes ejecutar «Publicar El Tablacho» desde Actions. El repositorio es público y se publica todo lo que haya en `public/`, incluso si no aparece en el índice. Guarda los borradores fuera del repositorio.
+El proyecto `eltablacho` de Cloudflare Pages sigue la rama `main`. Cada envío ejecuta `node build.mjs` y publica `dist` en https://eltablacho.pages.dev. GitHub Actions comprueba que la versión publicada y la portada coincidan con el último envío. Si cambias de dominio, actualiza `SITE_URL` en Cloudflare Pages y en `.github/workflows/pages.yml`.
+
+El repositorio es público y se publica todo lo que haya en `public/`, incluso si no aparece en el índice. Guarda los borradores fuera del repositorio.
 
 ## La cabecera
 

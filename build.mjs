@@ -72,6 +72,7 @@ for (const { slug, titulo, descripcion, fecha, youtube, capitulos = {}, mp3, byt
 
 rmSync('dist', { recursive: true, force: true });
 cpSync('public', 'dist', { recursive: true });
+if (process.env.CF_PAGES_COMMIT_SHA) writeFileSync('dist/version.txt', process.env.CF_PAGES_COMMIT_SHA);
 for (const [path, html] of pages) writeFileSync(`dist${path}/index.html`, html);
 writeFileSync('dist/index.html', render('', 'El Tablacho · Un pódcast desde Cieza', 'Conversaciones con gente de Cieza que hace algo por los demás.', archive || '<h2>El primer episodio está en edición.</h2>'));
 writeFileSync('dist/feed.xml', `<?xml version="1.0" encoding="UTF-8"?>

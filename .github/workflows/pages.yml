@@ -1,4 +1,4 @@
-name: Publicar El Tablacho
+name: Verificar Cloudflare Pages
 on:
   push:
     branches: [main]
@@ -6,28 +6,28 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: pages
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
-  publish:
+  verify:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
+    timeout-minutes: 6
+    env:
+      SITE_URL: https://eltablacho.pages.dev
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/configure-pages@v6
-        id: pages
       - run: node build.mjs
-        env:
-          SITE_URL: ${{ steps.pages.outputs.base_url }}
-      - uses: actions/upload-pages-artifact@v5
-        with:
-          path: dist
-      - uses: actions/deploy-pages@v5
-        id: deploy
+      - name: Comprobar la versión publicada
+        run: |
+          for attempt in {1..30}; do
+            if [[ "$(curl -fsS --max-time 5 "$SITE_URL/version.txt?rev=$GITHUB_SHA")" == "$GITHUB_SHA" ]]; then
+              curl -fsS "$SITE_URL/" | diff - dist/index.html
+              exit 0
+            fi
+            sleep 5
+          done
+          echo 'Cloudflare Pages no ha publicado esta versión.' >&2
+          exit 1
